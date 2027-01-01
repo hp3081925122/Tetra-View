@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import se.mickelus.mutil.gui.*;
 import se.mickelus.tetra.blocks.workbench.gui.GuiButtonOutlined;
 import se.mickelus.tetra.blocks.workbench.gui.WorkbenchStatsGui;
@@ -69,7 +69,7 @@ public class ViewScreen extends Screen {
 
     void updateBars() {
         Stream<GuiStatBase> stream;
-        var gt = new GuiTexture(-9, -9, 34, 34, new ResourceLocation("tetra_view", "textures/slot1.png"));
+        var gt = new GuiTexture(-9, -9, 34, 34, ResourceLocation.fromNamespaceAndPath("tetra_view", "textures/slot1.png"));
         gt.setSpriteSize(34, 34);
         if (FromItem.isEmpty() || stack.equals(to)) {
             GuiItem item = new GuiItem(-8, -8);
@@ -79,9 +79,9 @@ public class ViewScreen extends Screen {
                 CompoundTag tag = new CompoundTag();
                 tag.putByte("Slot", (byte) 13);
                 Minecraft.getInstance().keyboardHandler.setClipboard(
-                        "/setblock ~ ~1 ~ minecraft:pink_shulker_box[facing=up]{Items:[" + this.stack.save(tag) + "]}"
+                        "/setblock ~ ~1 ~ minecraft:pink_shulker_box[facing=up]{Items:[" + this.stack.save(minecraft.level.registryAccess(), tag) + "]}"
                 );
-                Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.20F, 1.0F);
+                Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.20F, 1.0F);
             }));
 
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
@@ -96,18 +96,18 @@ public class ViewScreen extends Screen {
                             str = str.substring(0, str.length()-1);
                         }
                         try {
-                            player.addItem(ItemStack.of(TagParser.parseTag(str.substring(62, str.length() - 2))));
+                            player.addItem(ItemStack.parseOptional(server.registryAccess(), TagParser.parseTag(str.substring(62, str.length() - 2))));
                         } catch (CommandSyntaxException e) {
                             LogUtils.getLogger().error("Failed to parse item tag", e);
                         }
                     }
-                    Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.get(), 0.20F, 1.0F);
+                    Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.20F, 1.0F);
                 }));
             }
 
             this.statsItemGroup.addChild(item);
         } else {
-            var pr = new GuiTexture(-25, -10, 50, 20, new ResourceLocation("tetra_view", "textures/progress.png"));
+            var pr = new GuiTexture(-25, -10, 50, 20, ResourceLocation.fromNamespaceAndPath("tetra_view", "textures/progress.png"));
             pr.setSpriteSize(50, 20);
             this.statsItemGroup.addChild(pr);
             GuiItem item = new GuiItem(-8 - 23, -8);
@@ -189,7 +189,7 @@ public class ViewScreen extends Screen {
 
     @Override
     public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        renderBackground(pGuiGraphics);
+        renderBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         /*
         if(FromItem.isEmpty()){
             pGuiGraphics.renderItem(stack, minecraft.getWindow().getGuiScaledWidth() / 2 - 8 + (int) xOffset, minecraft.getWindow().getGuiScaledHeight() / 2 - 8 + (int) yOffset);
@@ -223,7 +223,7 @@ public class ViewScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics pGuiGraphics) {
+    public void renderBackground(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         pGuiGraphics.fill(0, 0, width, height, -1, new Color(0, 0, 0, 145).getRGB());
     }
 

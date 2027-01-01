@@ -5,18 +5,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.yiran.tetra_view.screen.ViewScreen;
 import se.mickelus.tetra.items.modular.IModularItem;
 
 public class Handler {
     public static void init() {
-        MinecraftForge.EVENT_BUS.register(new Handler());
+        NeoForge.EVENT_BUS.register(new Handler());
     }
 
     public boolean isSelected = false;
@@ -58,15 +58,16 @@ public class Handler {
     }
 
     @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
-            isSelected = false;
-        } else {
-            if (KeyMappings.VIEW.consumeClick()) {
-                var mc = Minecraft.getInstance();
-                openGui(mc.player.getMainHandItem());
-            }
+    public void onClientTick(ClientTickEvent.Pre event) {
+        if (KeyMappings.VIEW.consumeClick()) {
+            var mc = Minecraft.getInstance();
+            openGui(mc.player.getMainHandItem());
         }
+    }
+
+    @SubscribeEvent
+    public void onClientTick(ClientTickEvent.Post event) {
+        isSelected = false;
     }
 
     public void openGui(ItemStack itemStack) {
